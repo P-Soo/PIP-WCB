@@ -966,10 +966,15 @@ ${raw.trim()}
       "    if (window.__wbLoadSnapshotFile) delete window.__wbLoadSnapshotFile;\n    if (window.__wbSetVisitDate) delete window.__wbSetVisitDate;\n    if (window.__wbApplyManualCompanies) delete window.__wbApplyManualCompanies;\n    if (window.__wbApplyImportedBoard) delete window.__wbApplyImportedBoard;"
     );
 
-    replaceOnce('  docxOldBody(ctx){', String.raw`  oldListMetrics(d){
+    replaceOnce('  docxOldBody(ctx){', String.raw`  oldPeopleCentered(d){
+    return !!(d.oldPeopleCenter ?? d.oldCenter);
+  }
+
+  oldListMetrics(d){
     const fs = d.fontScale ?? 1, ns = d.oldNameScale ?? 1, ps = d.positionScale ?? 1, rs = d.oldRoleScale ?? 1;
     const stacked = d.stackPosition !== false;
     const family = d.fontFamily || "'Be Vietnam Pro', sans-serif";
+    const peopleCentered = this.oldPeopleCentered(d);
     const context = this._oldTextMeasure || (this._oldTextMeasure = document.createElement('canvas').getContext('2d'));
     const wordScale = this.docxScale();
     const measure = (text, size, weight, wordSafe = true) => {
@@ -991,7 +996,7 @@ ${raw.trim()}
     }));
     const posGlyph = measure('-', 42 * fs * ns, 400, false);
     const roleGlyph = measure('-', 42 * fs * rs, 400, false);
-    const indent = d.oldCenter ? 0 : (d.oldGroupIndent ?? 0) + (d.oldPersonIndent ?? 38);
+    const indent = peopleCentered ? 0 : (d.oldGroupIndent ?? 0) + (d.oldPersonIndent ?? 38);
     const available = Math.max(240, (d.oldFrameWidth || 1760) - 140 - (d.oldBorderWidth ?? 10) * 2 - indent);
     const separators = Number(position > 0) + Number(role > 0);
     const glyphs = (position ? posGlyph : 0) + (role ? roleGlyph : 0);
@@ -1019,7 +1024,7 @@ ${raw.trim()}
     const firstPos = !stacked && d.showPosition && first && first.people.some(person => String(person.position || '').trim());
     const firstRole = d.showRole !== false && first && first.people.some(person => String(person.role || '').trim());
     const firstWidth = Math.floor(name) + (firstPos ? Math.floor(position) + positionDashWidth : 0) + (firstRole ? Math.floor(role) + roleDashWidth : 0);
-    const handleLeft = 70 + (d.oldCenter ? Math.max(0, (available - firstWidth) / 2) : indent) + Math.floor(name) - 8;
+    const handleLeft = 70 + (peopleCentered ? Math.max(0, (available - firstWidth) / 2) : indent) + Math.floor(name) - 8;
     return { nameWidth:Math.floor(name), positionWidth:Math.max(1, Math.floor(position)), roleWidth:Math.max(1, Math.floor(role)), positionDashWidth, roleDashWidth, padding, handleLeft, hasSeparator:!!(position || role) };
   }
 
@@ -1088,7 +1093,17 @@ ${raw.trim()}
     replaceOnce('{ width:grid[0], borders:cellBorders, margins })];', '{ width:grid[0], borders:cellBorders, margins:nameMargins })];', 'stacked Word name padding');
     replaceOnce("{ width:grid[0], borders:cellBorders, margins })];\n        if (hasPosition)", "{ width:grid[0], borders:cellBorders, margins:nameMargins })];\n        if (hasPosition)", 'inline Word name padding');
     replaceOnce('{ width:grid[2], borders:cellBorders, margins }));\n          }', '{ width:grid[2], borders:cellBorders, margins:roleMargins }));\n          }', 'stacked Word role outer padding');
-    replaceOnce("align: centred ? 'center' : 'left', autofit: centred", "align: centred ? 'center' : 'left', autofit: false", 'fixed Word widths match board columns');
+    replaceOnce('    const oldStackedG = d.stackPosition !== false;', '    const oldPeopleCentered = this.oldPeopleCentered(d);\n    const oldStackedG = d.stackPosition !== false;', 'independent member group alignment');
+    replaceOnce('peopleGridStyle: (!d.oldCenter && c.people.length > 0)', 'peopleGridStyle: (!oldPeopleCentered && c.people.length > 0)', 'member indentation follows member alignment');
+    replaceOnce("oldListJustify: d.oldCenter ? 'center' : 'stretch',", "oldListJustify: oldPeopleCentered ? 'center' : 'stretch',", 'center member group without moving company title');
+    replaceOnce('    const centred = !!d.oldCenter;', '    const centred = !!d.oldCenter;\n    const peopleCentred = this.oldPeopleCentered(d);', 'independent Word member alignment');
+    replaceOnce('      const indent = centred ? 0 : (groupIndent + personIndent);', '      const indent = peopleCentred ? 0 : (groupIndent + personIndent);', 'Word member group indentation');
+    replaceOnce("indent: centred ? 0 : indent, align: centred ? 'center' : 'left', autofit: centred", "indent: peopleCentred ? 0 : indent, align: peopleCentred ? 'center' : 'left', autofit: false", 'fixed Word widths and independent group alignment');
+    replaceOnce('      toggleOldCenter: () => this.mut(d => { d.oldCenter = !d.oldCenter; }),', `      toggleOldCenter: () => this.mut(d => { d.oldCenter = !d.oldCenter; }),
+      oldPeopleCenterSwitch: sw(oldPeopleCentered),
+      toggleOldPeopleCenter: () => this.mut(d => { d.oldPeopleCenter = !this.oldPeopleCentered(d); }),`, 'member alignment switch bindings');
+    replaceOnce("centerList: 'Căn giữa danh sách',", "centerList: 'Căn giữa danh sách', centerPeople: 'Căn giữa cụm tên',", 'Vietnamese member alignment label');
+    replaceOnce("centerList: 'Center list',", "centerList: 'Center list', centerPeople: 'Center member group',", 'English member alignment label');
 
     // Organize complete sections before DC compiles bindings; never move React-owned DOM.
     const designSections = new Map();
@@ -1112,12 +1127,16 @@ ${raw.trim()}
     const group = (label, html) => '<div class="wb-group"><div class="wb-group-title">{{ label.' + label + ' }}</div>' + html + '</div>';
     const displaySection = designSections.get('displayList');
     const centerToggle = sectionToggle(displaySection, 'toggleOldCenter');
+    const peopleCenterToggle = `<div class="wb-toggle-row" onclick="{{ toggleOldPeopleCenter }}">
+      <span>{{ label.centerPeople }}</span>
+      <div class="wb-switch" style="background:{{ oldPeopleCenterSwitch.bg }};"><div style="left:{{ oldPeopleCenterSwitch.x }};"></div></div>
+    </div>`;
     const borderToggle = sectionToggle(displaySection, 'toggleOldBorder');
     designSections.set('displayList', displaySection.replace(/<sc-if\b[\s\S]*?<\/sc-if>/, ''));
     const frameSection = designSections.get('frameBoard');
     const borderRow = sectionRow(frameSection, 'incBorderWidth');
     designSections.set('frameBoard', frameSection.replace(borderRow, ''));
-    designSections.set('spacingIndent', designSections.get('spacingIndent').replace('<div class="wb-section-body">', '<div class="wb-section-body">' + oldOnly(group('listGroup', centerToggle))));
+    designSections.set('spacingIndent', designSections.get('spacingIndent').replace('<div class="wb-section-body">', '<div class="wb-section-body">' + oldOnly(group('listGroup', centerToggle + peopleCenterToggle))));
     const dashRow = sectionRow(designSections.get('spacingIndent'), 'incDashGap');
     designSections.set('spacingIndent', designSections.get('spacingIndent').replace(dashRow,
       '<sc-if value="{{ showOldDashControl }}" hint-placeholder-val="{{ false }}">' + dashRow.replace('<small>{{ label.horizontalOnly }}</small>', '') + '</sc-if>'));
