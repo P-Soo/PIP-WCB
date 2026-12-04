@@ -102,16 +102,15 @@ Giu 3 tab `Noi dung / Content`, `Thiet ke / Design`, `Du lieu / Data`.
 
 ## Cau truc tab `Thiet ke`
 
-Tab `Thiet ke` gom 6 muc cha, moi muc chia tiep thanh cac nhom con:
+Tab `Thiet ke` gom 5 muc cha, moi muc chia tiep thanh cac nhom con:
 
-1. `Kich thuoc khung`: bat/tat keo chinh ngang/doc, chieu cao khung theo cac dieu khien san co. Mo san lan dau vao Thiet ke.
+1. `Bo cuc & kich thuoc`: gop chinh khung va can chinh/khoang cach, mo san lan dau vao Thiet ke. Nhom con theo thu tu: Kich thuoc khung (toggle keo ngang/doc, chieu cao), Can giua noi dung (danh sach va cum ten), Thut le (ca nhom/ten nguoi), Gian dong (cong ty/ten/chuc vu), Khoang cach khoi (giua cong ty), Dau phan cach (dem hai ben dau gach). Chi hien cac nhom/dieu khien ap dung cho layout hien tai.
 2. `Thong tin hien thi`: bat/tat chuc vu, vai tro va chuc vu xuong dong.
 3. `Phong & co chu noi dung`: font, co chu tong the va co chu tung phan (cong ty, ten nguoi, chuc vu, vai tro theo layout).
-4. `Can chinh & khoang cach`: can giua danh sach (layout Cu), gian dong tung phan, khoang cach giua cong ty/quanh dau `-`, thut le toan nhom/ten nguoi.
-5. `Logo & WELCOME`: can ca cum va can rieng WELCOME, font WELCOME, co logo/co WELCOME, khoang cach logo-WELCOME va khoang cach xuong noi dung.
-6. `Mau sac & duong vien`: mau chu dao, mau tung loai chu, mau/do day vien, vien khung ten (layout Cu), dat lai mau mac dinh.
+4. `Logo & WELCOME`: can ca cum va can rieng WELCOME, font WELCOME, co logo/co WELCOME, khoang cach logo-WELCOME va khoang cach xuong noi dung.
+5. `Mau sac & duong vien`: mau chu dao, mau tung loai chu, mau/do day vien, vien khung ten (layout Cu), dat lai mau mac dinh.
 
-`Ngay dung khi export` luon hien o cuoi tab `Thiet ke`, sau 6 nhom tren, khong collapse; cung truy cap duoc o VIP. Chuyen vi tri menu khong doi gia tri ngay, cach dong bo tu Excel/JSON/Word hay cach dat ten file xuat.
+`Ngay dung khi export` luon hien o cuoi tab `Thiet ke`, sau 5 nhom tren, khong collapse; cung truy cap duoc o VIP. Chuyen vi tri menu khong doi gia tri ngay, cach dong bo tu Excel/JSON/Word hay cach dat ten file xuat.
 
 Cac hang chi ap cho mot layout duoc boc trong `sc-if` theo `isOld` / `isStandard`. Markup dung cac class dung chung `wb-group`, `wb-group-title`, `wb-row`, `wb-row-label`, `wb-step`, `wb-step-val`, `wb-toggle-row`, `wb-switch`, `wb-color-input`, `wb-seg`, `wb-hint` khai bao trong `<style>` cua template.
 
@@ -127,7 +126,7 @@ Luu y khi sua: DC bo qua attribute `open` khong gia tri tren `<details>`. `redes
 - Mau duoc day xuong board bang CSS variable tren khung: `--pri`, `--cname`, `--cpos`, `--crole`.
 - Khoang cach khoi luu o `oldHeaderBodyGap` / `oldGroupGap` (layout `Cu`) va `stdHeaderBodyGap` / `stdGroupGap` (layout `Thuong`).
 - Render tab `Cu` dung danh sach tinh toan `oldCompanies`.
-- Layout Cu co them toggle `Can giua cum ten` ngay duoi `Can giua danh sach`, trong `Thiet ke > Can chinh & khoang cach > Danh sach`. Toggle moi can ca cum ten/chuc vu/vai tro, khong can giua chu trong tung cot va khong doi vi tri ten cong ty. `oldPeopleCenter` la gia tri rieng cho cum nay; khi chua co thi ke thua `oldCenter` de giu nguyen snapshot cu. Khi da chinh rieng, toggle danh sach khong ghi de lua chon nay. Web, PNG, Word va tay keo cot ten dung chung cach can; tat can giua cum ten se ap lai thut le hien co.
+- Layout Cu co them toggle `Can giua cum ten` ngay duoi `Can giua danh sach`, trong `Thiet ke > Bo cuc & kich thuoc > Can giua noi dung`. Toggle moi can ca cum ten/chuc vu/vai tro, khong can giua chu trong tung cot va khong doi vi tri ten cong ty. `oldPeopleCenter` la gia tri rieng cho cum nay; khi chua co thi ke thua `oldCenter` de giu nguyen snapshot cu. Khi da chinh rieng, toggle danh sach khong ghi de lua chon nay. Web, PNG, Word va tay keo cot ten dung chung cach can; tat can giua cum ten se ap lai thut le hien co.
 - Ten cong ty can giua (ke ca khi khong co thanh vien) dung het chieu rong noi dung thuc te cua khung, khong gioi han cung 1500px. Chu chi tu xuong dong khi khong du cho; van giu dau Enter trong ten, va ngat tu qua dai de khong tran khung.
 - `oldListMetrics(d)` do chu bang canvas theo font/co chu hien tai, dung chung cho layout Cu va Word. Cot ten/chuc vu/vai tro dung chieu rong do tu toan danh sach; neu khung hep thi gioi han cot va cho chu xuong dong. Tinh lai sau khi font tai xong. Cot ten keo tay `oldNameWidth` chi duoc uu tien khi bat chinh kich thuoc; tat toggle se xoa gia tri nay de tro ve tu dong.
 - `oldSeparatorPadding` la so px dem moi ben dau phan cach (0-120, gioi han them theo khung de tranh tran). Snapshot cu chi co `oldDashGap` van doc duoc: quy doi tu do rong o cu sang dem hai ben theo glyph dau gach cua font dang dung. Khong sua du lieu snapshot khi mo; lan chinh khoang cach tiep theo ghi truong moi.

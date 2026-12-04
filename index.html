@@ -1135,13 +1135,22 @@ ${raw.trim()}
     designSections.set('displayList', displaySection.replace(/<sc-if\b[\s\S]*?<\/sc-if>/, ''));
     const frameSection = designSections.get('frameBoard');
     const borderRow = sectionRow(frameSection, 'incBorderWidth');
-    designSections.set('frameBoard', frameSection.replace(borderRow, ''));
-    designSections.set('spacingIndent', designSections.get('spacingIndent').replace('<div class="wb-section-body">', '<div class="wb-section-body">' + oldOnly(group('listGroup', centerToggle + peopleCenterToggle))));
-    const dashRow = sectionRow(designSections.get('spacingIndent'), 'incDashGap');
-    designSections.set('spacingIndent', designSections.get('spacingIndent').replace(dashRow,
-      '<sc-if value="{{ showOldDashControl }}" hint-placeholder-val="{{ false }}">' + dashRow.replace('<small>{{ label.horizontalOnly }}</small>', '') + '</sc-if>'));
+    const spacingSection = designSections.get('spacingIndent');
+    const dashRow = sectionRow(spacingSection, 'incDashGap').replace('<small>{{ label.horizontalOnly }}</small>', '');
+    const frameWithoutBorder = frameSection.replace(borderRow, '');
+    const bodyStart = frameWithoutBorder.indexOf('<div class="wb-section-body">') + '<div class="wb-section-body">'.length;
+    const bodyEnd = frameWithoutBorder.lastIndexOf('</div>');
+    const layoutBody = [
+      group('frameSize', frameWithoutBorder.slice(bodyStart, bodyEnd)),
+      oldOnly(group('listGroup', centerToggle + peopleCenterToggle)),
+      oldOnly(group('indent', sectionRow(spacingSection, 'incOldGroupIndent') + sectionRow(spacingSection, 'incOldIndent'))),
+      group('lineSpacing', sectionRow(spacingSection, 'incCompanyLine') + sectionRow(spacingSection, 'incNameLine') + sectionRow(spacingSection, 'incPositionLine')),
+      group('blockSpacing', sectionRow(spacingSection, 'incGroupGap')),
+      '<sc-if value="{{ showOldDashControl }}" hint-placeholder-val="{{ false }}">' + group('separatorGroup', dashRow) + '</sc-if>',
+    ].join('\n');
+    designSections.set('frameBoard', frameWithoutBorder.slice(0, bodyStart) + layoutBody + frameWithoutBorder.slice(bodyEnd));
     designSections.set('colorStyle', designSections.get('colorStyle').replace('<button class="wb-reset-btn"', borderRow + oldOnly(borderToggle) + '<button class="wb-reset-btn"'));
-    const designOrder = ['frameBoard', 'displayList', 'textStyle', 'spacingIndent', 'headerGroup', 'colorStyle'];
+    const designOrder = ['frameBoard', 'displayList', 'textStyle', 'headerGroup', 'colorStyle'];
     const sortedSections = designOrder.map(key => designSections.get(key)).join('\n\n');
     replaceOnce(originalSections.join('\n\n      '), sortedSections, 'workflow design order');
 
@@ -1168,8 +1177,12 @@ ${raw.trim()}
       ["headerSize: 'Header sizes'", "headerSize: 'Logo & WELCOME sizes'"],
       ["colorStyle: 'Màu sắc'", "colorStyle: 'Màu sắc & đường viền'"],
       ["colorStyle: 'Color'", "colorStyle: 'Colors & borders'"],
-      ["frameBoard: 'Khung bảng'", "frameBoard: 'Kích thước khung'"],
-      ["frameBoard: 'Board frame'", "frameBoard: 'Frame size'"],
+      ["frameBoard: 'Khung bảng'", "frameBoard: 'Bố cục & kích thước'"],
+      ["frameBoard: 'Board frame'", "frameBoard: 'Layout & sizing'"],
+      ["listGroup: 'Danh sách'", "listGroup: 'Căn giữa nội dung'"],
+      ["listGroup: 'List'", "listGroup: 'Content alignment'"],
+      ["blockSpacing: 'Khoảng cách khối'", "blockSpacing: 'Khoảng cách khối', separatorGroup: 'Dấu phân cách'"],
+      ["blockSpacing: 'Block spacing'", "blockSpacing: 'Block spacing', separatorGroup: 'Separators'"],
     ];
     menuLabels.forEach(([before, after]) => replaceOnce(before, after, 'menu label ' + before));
     replaceOnce('const dates = [...new Set(rows.map(r => r.date).filter(Boolean))];', 'const dates = window.__wbSortedImportDates(rows);', 'newest Excel date first');
