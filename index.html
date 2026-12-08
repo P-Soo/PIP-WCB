@@ -587,15 +587,6 @@ ${raw.trim()}
         </div>
       </details>
 
-      <div class="wb-section" data-wb-panel-view="data">
-        <div class="wb-static-section-head"><strong>{{ label.exportDate }}</strong></div>
-        <div class="wb-section-body">
-          <label class="wb-quick-label" for="wb-visit-date">{{ label.exportDate }}</label>
-          <input id="wb-visit-date" class="wb-inp" type="date">
-          <div class="wb-quick-hint">{{ label.exportDateHint }}</div>
-        </div>
-      </div>
-
       <sc-if value="{{ showCompanyEditor }}" hint-placeholder-val="{{ true }}">`,
       'panel navigation'
     );
@@ -1057,6 +1048,11 @@ ${raw.trim()}
       replaceOnce('<div style="{{ c.peopleGridStyle }} display:grid; grid-template-columns:{{ c.' + key + ' }};',
         '<div class="wb-old-people" style="{{ c.peopleGridStyle }} display:grid; grid-template-columns:{{ c.' + key + ' }};', key + ' grid marker');
     });
+    ['company-only', 'centered'].forEach(mode => {
+      replaceOnce('max-width:1500px; margin-left:auto; margin-right:auto;',
+        'width:100%; max-width:100%; min-width:0; box-sizing:border-box; margin-left:0; margin-right:0; overflow-wrap:anywhere;',
+        mode + ' company title uses the frame content width');
+    });
     replaceOnce('color:{{ p.nameColor }}; line-height:calc(1.08 * var(--nlh,1));', 'color:{{ p.nameColor }}; overflow-wrap:anywhere; white-space:pre-line; line-height:calc(1.08 * var(--nlh,1));', 'stacked name wrapping');
     replaceOnce('color:{{ p.nameColor }}; line-height:calc(1.1 * var(--nlh,1));', 'color:{{ p.nameColor }}; overflow-wrap:anywhere; white-space:pre-line; line-height:calc(1.1 * var(--nlh,1));', 'inline name wrapping');
     source = source.replaceAll('color:var(--cpos,#000000);', 'min-width:0; overflow-wrap:anywhere; color:var(--cpos,#000000);');
@@ -1159,11 +1155,25 @@ ${raw.trim()}
     menuLabels.forEach(([before, after]) => replaceOnce(before, after, 'menu label ' + before));
     replaceOnce('const dates = [...new Set(rows.map(r => r.date).filter(Boolean))];', 'const dates = window.__wbSortedImportDates(rows);', 'newest Excel date first');
     replaceOnce('var dates = Array.from(new Set(rows.map(function(r){ return r.date; }).filter(Boolean)));', 'var dates = window.__wbSortedImportDates(rows);', 'legacy newest Excel date first');
+    replaceOnce('      layout: \'old\',\n      vip: {', '      layout: \'old\',\n      oldBorderWidth: 20,\n      stdBorderWidth: 20,\n      vip: {', 'default and full-reset frame borders');
+    source = source.replaceAll('d.oldBorderWidth ?? 10', 'd.oldBorderWidth ?? 20').replaceAll('d.stdBorderWidth ?? 9', 'd.stdBorderWidth ?? 20');
+    const resetSection = '<div class="wb-section" data-wb-panel-view="data" style="margin-top:14px;">';
+    replaceOnce(resetSection, `<div class="wb-section wb-export-date" data-wb-panel-view="design">
+        <div class="wb-static-section-head"><strong>{{ label.exportDate }}</strong></div>
+        <div class="wb-section-body">
+          <label class="wb-quick-label" for="wb-visit-date">{{ label.exportDate }}</label>
+          <input id="wb-visit-date" class="wb-inp" type="date">
+          <div class="wb-quick-hint">{{ label.exportDateHint }}</div>
+        </div>
+      </div>
+
+      ` + resetSection, 'export date last in design for all layouts');
 
     const editorBehavior = String.raw`<script>(function(){
       var active=window.__wbEditorSection||'content';
       var scrollPositions=window.__wbEditorScroll||(window.__wbEditorScroll={});
       var expanded=window.__wbEditorExpanded||(window.__wbEditorExpanded={});
+      if(!Object.prototype.hasOwnProperty.call(window,'__wbEditorDesignSection'))window.__wbEditorDesignSection='frameBoard';
       function readData(){try{return JSON.parse(localStorage.getItem('wb-data-v2')||'{}')||{};}catch(e){return {};}}
       function toInputDate(value){var raw=String(value||'').trim(),m=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=raw.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return '';}
       function fromInputDate(value){var m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:'';}
@@ -1210,17 +1220,29 @@ ${raw.trim()}
         document.querySelectorAll('[data-wb-panel-tab]').forEach(function(btn){var on=btn.getAttribute('data-wb-panel-tab')===active;if(btn.classList.contains('is-active')!==on)btn.classList.toggle('is-active',on);if(btn.getAttribute('aria-selected')!==String(on))btn.setAttribute('aria-selected',String(on));});
         panel.querySelectorAll('details[data-wb-section]').forEach(function(section){
           var key=section.getAttribute('data-wb-section');
-          if(!Object.prototype.hasOwnProperty.call(expanded,key))expanded[key]=key==='frameBoard';
+          if(section.getAttribute('data-wb-panel-view')==='design')expanded[key]=window.__wbEditorDesignSection===key;
+          else if(!Object.prototype.hasOwnProperty.call(expanded,key))expanded[key]=false;
           if(!section._wbAnim&&!section.classList.contains('is-closing')&&section.open!==expanded[key])section.open=expanded[key];
         });
         syncDateInput();
       }
       document.addEventListener('toggle',function(event){var section=event.target;if(section.matches&&section.matches('details[data-wb-section]')&&!section._wbAnim&&!section.classList.contains('is-closing'))expanded[section.getAttribute('data-wb-section')]=section.open;},true);
       // Slide collapsible sections open/closed in step with the pill toggle instead of snapping.
-      function toggleSection(section){
+      function toggleSection(section,nextOpen){
         var summary=section.querySelector(':scope > summary');
-        var opening=!section.open||section.classList.contains('is-closing');
-        var key=section.getAttribute('data-wb-section');if(key)expanded[key]=opening;
+        var opening=typeof nextOpen==='boolean'?nextOpen:!section.open||section.classList.contains('is-closing');
+        var key=section.getAttribute('data-wb-section');
+        if(key&&section.getAttribute('data-wb-panel-view')==='design'){
+          if(opening){
+            window.__wbEditorDesignSection=key;
+            document.querySelectorAll('details[data-wb-panel-view="design"]').forEach(function(other){
+              if(other===section)return;
+              expanded[other.getAttribute('data-wb-section')]=false;
+              if(other.open&&!other.classList.contains('is-closing'))toggleSection(other,false);
+            });
+          }else if(window.__wbEditorDesignSection===key)window.__wbEditorDesignSection=null;
+        }
+        if(key)expanded[key]=opening;
         var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var startH=section.getBoundingClientRect().height;
         if(section._wbAnim){section._wbAnim.onfinish=null;section._wbAnim.cancel();section._wbAnim=null;}

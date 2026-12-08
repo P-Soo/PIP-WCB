@@ -95,9 +95,10 @@ Khi can sua logic, agent thuong can:
 
 Giu 3 tab `Noi dung / Content`, `Thiet ke / Design`, `Du lieu / Data`.
 
-- `Du lieu`: Nhap tu file Excel / JSON / Word (luon hien, kem bo chon ngay), Dan danh sach (thu gon duoc), Ngay xuat file, Xoa tat ca (luon hien o cuoi). Nhap du lieu khong tu chuyen tab. Nhap tu file cung truy cap duoc khi dang o layout VIP.
+- `Du lieu`: Nhap tu file Excel / JSON / Word (luon hien, kem bo chon ngay), Dan danh sach (thu gon duoc), Xoa tat ca (luon hien o cuoi). Nhap du lieu khong tu chuyen tab. Nhap tu file cung truy cap duoc khi dang o layout VIP.
 - `Noi dung`: danh sach cong ty va thanh vien hien ngay; tung cong ty van thu gon va doi thu tu bang nut len/xuong. VIP hien ten khach truoc, logo / ten cong ty khach sau, khong can mo collapse noi dung.
 - Cac tab giu vi tri cuon rieng trong phien hien tai. Cac nhom thu gon giu trang thai khi chinh gia tri, doi ngon ngu hoac chuyen tab/layout.
+- Trong `Thiet ke`, chi mot nhom collapse duoc mo tai mot thoi diem; mo nhom khac se dong nhom truoc voi hieu ung hien co. Co the dong het cac nhom. Collapse dan du lieu va tung cong ty khong bi anh huong.
 
 ## Cau truc tab `Thiet ke`
 
@@ -110,6 +111,8 @@ Tab `Thiet ke` gom 6 muc cha, moi muc chia tiep thanh cac nhom con:
 5. `Logo & WELCOME`: can ca cum va can rieng WELCOME, font WELCOME, co logo/co WELCOME, khoang cach logo-WELCOME va khoang cach xuong noi dung.
 6. `Mau sac & duong vien`: mau chu dao, mau tung loai chu, mau/do day vien, vien khung ten (layout Cu), dat lai mau mac dinh.
 
+`Ngay dung khi export` luon hien o cuoi tab `Thiet ke`, sau 6 nhom tren, khong collapse; cung truy cap duoc o VIP. Chuyen vi tri menu khong doi gia tri ngay, cach dong bo tu Excel/JSON/Word hay cach dat ten file xuat.
+
 Cac hang chi ap cho mot layout duoc boc trong `sc-if` theo `isOld` / `isStandard`. Markup dung cac class dung chung `wb-group`, `wb-group-title`, `wb-row`, `wb-row-label`, `wb-step`, `wb-step-val`, `wb-toggle-row`, `wb-switch`, `wb-color-input`, `wb-seg`, `wb-hint` khai bao trong `<style>` cua template.
 
 Luu y khi sua: DC bo qua attribute `open` khong gia tri tren `<details>`. `redesignEditor()` sap xep cac khoi template truoc khi DC bien dich; khong di chuyen DOM do React quan ly. Script hanh vi dung `data-wb-section` de mo mac dinh nhom khung va giu trang thai mo/dong cua tung nhom trong phien.
@@ -117,12 +120,14 @@ Luu y khi sua: DC bo qua attribute `open` khong gia tri tren `<details>`. `redes
 ## Cac diem logic quan trong
 
 - Du lieu mac dinh nam trong `defaultData()`.
+- Do day vien mac dinh va khi `Xoa tat ca & ve mau mac dinh` la 20px cho layout Cu/Hien dai, dong bo tren board va Word. Gia tri do nguoi dung da dat van giu nguyen; layout VIP khong doi. `Dat lai mau mac dinh` chi reset mau, khong reset do day vien.
 - Layout hien tai duoc chon bang `data.layout`: `old`, `standard`, hoac `vip`.
 - Du lieu luu o localStorage key `wb-data-v2`.
 - Mau sac luu o cac key `primary`, `welcomeColor`, `nameColor`, `positionColor`, `roleColor`, `frameColor`. Cac key nay deu optional; khi khong co thi lay mac dinh theo layout, nen bo qua tat ca se cho ra dung giao dien goc.
 - Mau duoc day xuong board bang CSS variable tren khung: `--pri`, `--cname`, `--cpos`, `--crole`.
 - Khoang cach khoi luu o `oldHeaderBodyGap` / `oldGroupGap` (layout `Cu`) va `stdHeaderBodyGap` / `stdGroupGap` (layout `Thuong`).
 - Render tab `Cu` dung danh sach tinh toan `oldCompanies`.
+- Ten cong ty can giua (ke ca khi khong co thanh vien) dung het chieu rong noi dung thuc te cua khung, khong gioi han cung 1500px. Chu chi tu xuong dong khi khong du cho; van giu dau Enter trong ten, va ngat tu qua dai de khong tran khung.
 - `oldListMetrics(d)` do chu bang canvas theo font/co chu hien tai, dung chung cho layout Cu va Word. Cot ten/chuc vu/vai tro dung chieu rong do tu toan danh sach; neu khung hep thi gioi han cot va cho chu xuong dong. Tinh lai sau khi font tai xong. Cot ten keo tay `oldNameWidth` chi duoc uu tien khi bat chinh kich thuoc; tat toggle se xoa gia tri nay de tro ve tu dong.
 - `oldSeparatorPadding` la so px dem moi ben dau phan cach (0-120, gioi han them theo khung de tranh tran). Snapshot cu chi co `oldDashGap` van doc duoc: quy doi tu do rong o cu sang dem hai ben theo glyph dau gach cua font dang dung. Khong sua du lieu snapshot khi mo; lan chinh khoang cach tiep theo ghi truong moi.
 - Render tab `Thuong` dung danh sach tinh toan `companies`.
